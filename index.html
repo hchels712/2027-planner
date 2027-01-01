@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chel’s 2027 Digital Planner — Blush Edition</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: {
+              50: '#FDF6F8',
+              100: '#FCEBF0',
+              200: '#F6D4DF',
+              300: '#E8B4C6',
+              400: '#D189A3',
+              500: '#A65472',
+            },
+            ink: {
+              900: '#2E1E25',
+              700: '#543C46',
+              500: '#856673',
+              300: '#C4A9B4',
+            }
+          },
+          fontFamily: {
+            display: ['Oswald', 'Impact', 'Arial Narrow', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF0F3;
+      color: #2E1E25;
+    }
+    .font-display {
+      font-family: 'Oswald', 'Arial Narrow', sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .dot-grid {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#E3B8C7 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .dotted-border-b {
+      border-bottom: 1.5px dotted #B07B8F;
+    }
+    .dotted-border-r {
+      border-right: 1.5px dotted #B07B8F;
+    }
+    .dotted-border-t {
+      border-top: 1.5px dotted #B07B8F;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF0F3;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E8B4C6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D189A3;
+    }
+    .planner-input {
+      background: transparent;
+      outline: none;
+      width: 100%;
+    }
+    .planner-input:focus {
+      background: rgba(246, 212, 223, 0.35);
+    }
+    textarea.auto-expand {
+      overflow: hidden;
+    }
+    .vision-circle {
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #FCEBF0 0%, #F4CEDB 100%);
+      border: 1px solid rgba(209, 137, 163, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .vision-circle:focus-within {
+      box-shadow: 0 0 0 3px #A65472;
+      transform: translateY(-1px);
+    }
+    .day-circle {
+      transition: all 0.15s ease;
+    }
+    .day-circle.checked {
+      background-color: #A65472;
+      border-color: #A65472;
+      color: #FFFFFF;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-shadow-none { box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-ink-900 text-sand-100 border-b border-sand-400/30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-full bg-sand-200 text-ink-900 flex items-center justify-center font-display font-bold text-sm tracking-tight">
+          30
+        </div>
+        <div class="leading-tight">
+          <div class="font-display text-base sm:text-lg font-bold tracking-wider uppercase text-sand-200">
+            CHEL’S 2027 PLANNER
+          </div>
+          <div class="text-[10px] text-sand-300/90 hidden sm:block">Progress, 30 days at a time</div>
+        </div>
+      </div>
+
+      <!-- Primary View Navigation -->
+      <nav id="main-nav" class="flex items-center gap-1 overflow-x-auto py-0.5" aria-label="Planner sections">
+        <button data-view="year" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">Year</button>
+        <button data-view="vision" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">Vision</button>
+        <button data-view="goals" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">12 Goals</button>
+        <button data-view="challenge" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">30-Day</button>
+        <button data-view="month" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">Month</button>
+        <button data-view="week" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">Week</button>
+        <button data-view="notes" class="nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">Notes</button>
+      </nav>
+
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="save-indicator" class="hidden md:inline-flex items-center gap-1 text-[11px] text-sand-300/90 mr-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-sand-200"></i>
+          <span>Saved</span>
+        </span>
+        <button id="btn-export" title="Export planner backup (JSON)" class="p-1.5 rounded-md text-sand-200 hover:bg-white/10 transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-import" title="Import planner backup (JSON)" class="p-1.5 rounded-md text-sand-200 hover:bg-white/10 transition-colors">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-print" title="Print current spread" class="p-1.5 rounded-md text-sand-200 hover:bg-white/10 transition-colors hidden sm:inline-flex">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-reset" title="Reset planner data" class="p-1.5 rounded-md text-sand-300 hover:bg-red-500/20 hover:text-red-200 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Month Quick-Jump Ribbon (JAN - DEC, inspired by the planner's edge tabs) -->
+    <div id="month-ribbon" class="bg-sand-200/95 text-ink-900 border-t border-sand-400/40">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-1 flex items-center justify-between gap-1 overflow-x-auto" id="month-tabs-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Spread Container -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-2.5 sm:px-5 py-4 sm:py-6">
+    <div id="app-root" class="bg-white rounded-xl shadow-sm border border-sand-300/70 print-shadow-none overflow-hidden min-h-[74vh]">
+      <!-- Dynamic view renders here -->
+    </div>
+  </main>
+
+  <!-- In-page Modal (for Reset confirmation or Custom Row Labels) -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-900/60 backdrop-blur-[1px] p-4">
+    <div id="modal-box" class="bg-white rounded-xl shadow-xl border border-sand-300 max-w-md w-full p-5">
+      <h3 id="modal-title" class="font-display text-xl uppercase tracking-wide text-ink-900 mb-2"></h3>
+      <div id="modal-body" class="text-sm text-ink-700 mb-5"></div>
+      <div id="modal-actions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-ink-900 text-sand-100 text-xs font-medium px-3.5 py-2 rounded-lg shadow-lg border border-sand-400/40">
+    Saved
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATIC 2027 & 2028 PLANNER DATA (Grounded in Attached 2027 PDF)
+      // =========================================================================
+      const STORAGE_KEY = 'chelsea_2027_planner_pink_v2';
+
+      const MONTHS = [
+        { idx: 0, short: 'JAN', name: 'JANUARY', days: 31, quote: 'JUST GO\nFOR IT.\nLIFE IS\nSHORT.' },
+        { idx: 1, short: 'FEB', name: 'FEBRUARY', days: 28, quote: 'FUTURE\nYOU IS\nGLAD YOU\nSHOWED UP.' },
+        { idx: 2, short: 'MAR', name: 'MARCH', days: 31, quote: 'THIS IS\nTHE SIGN\nYOU’VE BEEN\nWAITING FOR.' },
+        { idx: 3, short: 'APR', name: 'APRIL', days: 30, quote: 'DO\nYOUR\nBEST.' },
+        { idx: 4, short: 'MAY', name: 'MAY', days: 31, quote: 'I WILL BE\nGRATEFUL\nFOR\nTHIS DAY.' },
+        { idx: 5, short: 'JUN', name: 'JUNE', days: 30, quote: 'EVERY\nDAY IS A\nFRESH\nSTART.' },
+        { idx: 6, short: 'JUL', name: 'JULY', days: 31, quote: 'YOU’VE\nGOT\nTHIS.' },
+        { idx: 7, short: 'AUG', name: 'AUGUST', days: 31, quote: 'LEARN\nNEW\nTHINGS.\nTRY NEW\nTHINGS.' },
+        { idx: 8, short: 'SEP', name: 'SEPTEMBER', days: 30, quote: 'FIND JOY\nIN THE\nEVERY DAY\nMOMENTS.' },
+        { idx: 9, short: 'OCT', name: 'OCTOBER', days: 31, quote: 'KEEP\nDREAMING.' },
+        { idx: 10, short: 'NOV', name: 'NOVEMBER', days: 30, quote: 'TAKE A\nDEEP\nBREATH.' },
+        { idx: 11, short: 'DEC', name: 'DECEMBER', days: 31, quote: 'CELEBRATE\nYOUR\nWINS.' },
+      ];
+
+      const VISION_AREAS = [
+        { id: 'physical_health', label: 'fitness & hyrox', hint: 'OTF San Marcos, EōS strength, July 4th 5K, Dec HYROX sub-1:30...' },
+        { id: 'mental_health', label: 'mental health', hint: 'Rest, recharge, boundaries, calm mornings...' },
+        { id: 'spiritual_health', label: 'mindfulness & joy', hint: 'Gratitude, grounding habits, slowing down...' },
+        { id: 'personal_growth', label: 'csusm & chemistry', hint: 'Labs, formulation skills, cosmetics & skincare path...' },
+        { id: 'marriage_partner', label: 'chelsea & josh', hint: 'Date nights, shared adventures, 2027 milestones together...' },
+        { id: 'family_friends', label: 'family & friends', hint: 'Quality time, celebrations, staying connected...' },
+        { id: 'career', label: 'career & formulation', hint: 'Cosmetics & esthetic formulation goals, lab skills, internships...' },
+        { id: 'home', label: 'home & cats', hint: 'Cozy home routines + Zelda, Link & Yui...' },
+        { id: 'pure_joy', label: 'crochet & crafts', hint: 'C2C Caron Blossom blanket, Bernat basket, new patterns...' },
+        { id: 'adventure_travel', label: 'sourdough & kitchen', hint: 'Aviva starter feeds, loaves, focaccia, brioche...' },
+        { id: 'community', label: 'adventure & travel', hint: 'Maui trip, weekend escapes, new places to explore...' },
+        { id: 'finances', label: 'finances', hint: 'Savings goals, mindful spending, 2027 priorities...' },
+      ];
+
+      const HOLIDAYS_2027_MAP = {
+        '2027-01-01': ["New Year's Day", 'Kwanzaa Ends'],
+        '2027-01-18': ['Martin Luther King Jr. Day'],
+        '2027-02-02': ['Groundhog Day'],
+        '2027-02-09': ['Mardi Gras'],
+        '2027-02-10': ['Ash Wednesday'],
+        '2027-02-14': ["Valentine's Day"],
+        '2027-02-15': ["Presidents' Day"],
+        '2027-03-08': ["International Women's Day"],
+        '2027-03-17': ["St. Patrick's Day"],
+        '2027-03-21': ['Palm Sunday'],
+        '2027-03-26': ['Good Friday'],
+        '2027-03-28': ['Easter Sunday'],
+        '2027-04-15': ['Tax Day'],
+        '2027-04-21': ['Passover Begins'],
+        '2027-04-22': ['Earth Day'],
+        '2027-04-29': ['Passover Ends'],
+        '2027-05-01': ['May Day'],
+        '2027-05-05': ['Cinco de Mayo'],
+        '2027-05-09': ["Mother's Day"],
+        '2027-05-31': ['Memorial Day'],
+        '2027-06-14': ['Flag Day'],
+        '2027-06-19': ['Juneteenth'],
+        '2027-06-20': ["Father's Day"],
+        '2027-06-21': ['First Day of Summer'],
+        '2027-07-04': ['Independence Day', '4th of July 5K Race'],
+        '2027-09-06': ['Labor Day'],
+        '2027-10-01': ['Rosh Hashanah Begins'],
+        '2027-10-03': ['Rosh Hashanah Ends'],
+        '2027-10-10': ['Yom Kippur Begins'],
+        '2027-10-11': ["Indigenous Peoples' Day", 'Yom Kippur Ends'],
+        '2027-10-31': ['Halloween'],
+        '2027-11-02': ['Election Day'],
+        '2027-11-11': ['Veterans Day'],
+        '2027-11-25': ['Thanksgiving Day'],
+        '2027-12-21': ['Winter Solstice'],
+        '2027-12-24': ['Christmas Eve', 'Hanukkah Begins'],
+        '2027-12-25': ['Christmas Day'],
+        '2027-12-26': ['Kwanzaa Begins'],
+      };
+
+      const US_HOLIDAYS_2027_LIST = [
+        ['JAN 1', "New Year's Day"],
+        ['JAN 18', 'Martin Luther King Jr. Day'],
+        ['FEB 14', "Valentine's Day"],
+        ['FEB 15', "Presidents' Day"],
+        ['MAR 26', 'Good Friday'],
+        ['MAR 28', 'Easter Sunday'],
+        ['MAY 9', "Mother's Day"],
+        ['MAY 31', 'Memorial Day'],
+        ['JUN 19', 'Juneteenth'],
+        ['JUN 20', "Father's Day"],
+        ['JUL 4', 'Independence Day'],
+        ['SEP 6', 'Labor Day'],
+        ['OCT 11', "Indigenous Peoples' Day"],
+        ['OCT 31', 'Halloween'],
+        ['NOV 11', 'Veterans Day'],
+        ['NOV 25', 'Thanksgiving Day'],
+        ['DEC 25', 'Christmas Day'],
+      ];
+
+      const US_HOLIDAYS_2028_LIST = [
+        ['JAN 1', "New Year's Day"],
+        ['JAN 17', 'Martin Luther King Jr. Day'],
+        ['FEB 14', "Valentine's Day"],
+        ['FEB 21', "Presidents' Day"],
+        ['APR 14', 'Good Friday'],
+        ['APR 16', 'Easter Sunday'],
+        ['MAY 14', "Mother's Day"],
+        ['MAY 29', 'Memorial Day'],
+        ['JUN 18', "Father's Day"],
+        ['JUN 19', 'Juneteenth'],
+        ['JUL 4', 'Independence Day'],
+        ['SEP 4', 'Labor Day'],
+        ['OCT 9', "Indigenous Peoples' Day"],
+        ['OCT 31', 'Halloween'],
+        ['NOV 11', 'Veterans Day'],
+        ['NOV 23', 'Thanksgiving Day'],
+        ['DEC 25', 'Christmas Day'],
+      ];
+
+      const WEEKLY_HOURS = [];
+      for (let h = 5; h <= 20; h++) {
+        const displayH = h <= 12 ? h : h - 12;
+        const suffix = h < 12 ? 'a' : 'p';
+        const legacyKey = h <= 12 ? String(h) : `${h - 12}p`;
+        const block = h < 10 ? 0 : h < 15 ? 1 : 2;
+        WEEKLY_HOURS.push({
+          key: `${h}:00`,
+          legacyKey,
+          label: `${displayH}:00`,
+          isHalf: false,
+          block,
+        });
+        if (h < 20) {
+          WEEKLY_HOURS.push({
+            key: `${h}:30`,
+            legacyKey: null,
+            label: `${displayH}:30`,
+            isHalf: true,
+            block,
+          });
+        }
+      }
+
+      const DAY_NAMES = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+
+      // Generate all 53 Sunday-start weeks covering 2027 (Dec 27, 2026 through Jan 1, 2028)
+      function buildWeeks2027() {
+        const weeks = [];
+        const start = new Date(2026, 11, 27); // Sunday Dec 27, 2026
+        for (let w = 0; w < 53; w++) {
+          const days = [];
+          for (let d = 0; d < 7; d++) {
+            const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+            days.push({
+              date: dt,
+              iso: toISODate(dt),
+              year: dt.getFullYear(),
+              month: dt.getMonth(),
+              day: dt.getDate(),
+              dow: d,
+            });
+          }
+          const first = days[0];
+          const last = days[6];
+          const m1 = MONTHS[first.month].short;
+          const m2 = MONTHS[last.month].short;
+          const label = first.month === last.month
+            ? `${m1} ${first.day}–${last.day}`
+            : `${m1} ${first.day}–${m2} ${last.day}`;
+          // Primary month for tab highlight: month of Wednesday (index 3) or Jan if week 0
+          const primaryMonth = w === 0 ? 0 : days[3].month;
+          weeks.push({ index: w, id: `w_${first.iso}`, label, days, primaryMonth });
+        }
+        return weeks;
+      }
+
+      function toISODate(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const WEEKS_2027 = buildWeeks2027();
+
+      // =========================================================================
+      // 2. STATE & PERSISTENCE
+      // =========================================================================
+      function createDefaultState() {
+        const monthsData = {};
+        for (let i = 0; i < 12; i++) {
+          monthsData[i] = {
+            goal: '',
+            actionSteps: ['', '', '', '', '', ''],
+            commitTo: '',
+            challengeDays: {}, // { 1: true, ... 30: true }
+            reward: '',
+            reflectionWhy: '',
+            effortRating: 0,
+            nextSteps: '',
+            monthNotes: '',
+          };
+        }
+        return {
+          ui: {
+            view: 'week', // 'year' | 'vision' | 'goals' | 'challenge' | 'month' | 'week' | 'notes'
+            monthIdx: 0,  // 0..11
+            weekIdx: 0,   // 0..52
+            weekLayout: 'full', // 'full' | 'left' (Sun-Tue) | 'right' (Wed-Sat)
+            activeNoteId: 'note_1',
+          },
+          specialRowLabels: ['Workout', 'Study / Lab', 'Home / Cats'],
+          yearNotes: { 2027: '', 2028: '' },
+          vision: {}, // { areaId: text }
+          months: monthsData,
+          dayEvents: {}, // { '2027-01-01': text }
+          weeks: {}, // { weekId: { commitTo, lifeTodos: [{id, text, done}], workTodos: [{id, text, done}], notes, days: { iso: { focus, hours: { key: text }, special: ['', '', ''] } } } }
+          notes: [
+            {
+              id: 'note_1',
+              title: 'HYROX 2027 & 5K Training',
+              content: '2027 Race Targets:\n• July 4, 2027 — 4th of July 5K (mid-year running benchmark)\n• December 2027 — HYROX Anaheim Doubles with Josh (Goal: Sub-1:30 | Dec 2026 baseline: 2:08:24)\n\nWeekly Rhythm:\n• M / W / F — OTF San Marcos (running progression & conditioning)\n• Strength & Sled Work — EōS Fitness / apartment gym\n• Focus Stations — Wall Balls, Burpee Broad Jumps, Sandbag Lunges, SkiErg/Row & Roxzone transitions\n\nTraining Notes:\n',
+              updatedAt: new Date().toISOString(),
+            },
+            {
+              id: 'note_2',
+              title: 'Sourdough & Aviva Bake Log',
+              content: 'Starter (Aviva) Maintenance:\n• Feed: 60g bread flour + 60g warm filtered water (loose lid at room temp)\n• Bulk ferment: oven with light on, stretch & folds + coil folds\n• Overnight cold proof in round/oval bannetons -> Dutch oven bake\n\n2027 Bakes to Try:\n• Classic country loaf\n• Sourdough brioche & focaccia\n• Seasonal spiced loaves\n\nBake Log:\n',
+              updatedAt: new Date().toISOString(),
+            },
+            {
+              id: 'note_3',
+              title: 'Crochet Project Tracker',
+              content: 'Active & Queued Projects:\n• C2C Throw Blanket — Caron Blossom Cakes (Blue Orchid, J / 6.0mm hook, target ~48" x 60"–72")\n• Sturdy Crochet Basket — Bernat Blanket yarn (super bulky #6, dense bottom-up stitch)\n• Future ideas — Mandala Bonus Bundle shawls / modular cardigan\n\nRow & Weight Notes:\n',
+              updatedAt: new Date().toISOString(),
+            },
+            {
+              id: 'note_4',
+              title: 'Zelda, Link & Yui Care',
+              content: 'Cat Crew Reminders:\n• Zelda — canned wet & mousse wet food\n• Link — dry formulas + probiotic dry + meal topper pouches\n• Yui — dry varieties + Sheba twin-packs & Weruva pouches\n\nRestock & Vet Notes:\n',
+              updatedAt: new Date().toISOString(),
+            },
+          ],
+        };
+      }
+
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            ...fallback,
+            ...parsed,
+            ui: { ...fallback.ui, ...(parsed.ui || {}) },
+            yearNotes: { ...fallback.yearNotes, ...(parsed.yearNotes || {}) },
+            months: { ...fallback.months, ...(parsed.months || {}) },
+            notes: Array.isArray(parsed.notes) && parsed.notes.length ? parsed.notes : fallback.notes,
+            specialRowLabels: Array.isArray(parsed.specialRowLabels) && parsed.specialRowLabels.length === 3
+              ? parsed.specialRowLabels
+              : fallback.specialRowLabels,
+          };
+        } catch {
+          return fallback;
+        }
+      }
+
+      let state = loadState();
+      let saveTimer = null;
+
+      function saveState(showToastMsg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota or sandbox restrictions
+        }
+        const ind = document.getElementById('save-indicator');
+        if (ind) {
+          ind.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-sand-200"></i><span>Saved</span>';
+          if (window.lucide) lucide.createIcons({ nodes: [ind] });
+        }
+        if (showToastMsg) showToast(showToastMsg);
+      }
+
+      function scheduleSave() {
+        const ind = document.getElementById('save-indicator');
+        if (ind) ind.innerHTML = '<span class="text-sand-300/70">Saving…</span>';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveState(), 350);
+      }
+
+      function getWeekData(weekId) {
+        if (!state.weeks[weekId]) {
+          state.weeks[weekId] = {
+            commitTo: '',
+            lifeTodos: [
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+            ],
+            workTodos: [
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+              { id: uid(), text: '', done: false },
+            ],
+            notes: '',
+            days: {},
+          };
+        }
+        return state.weeks[weekId];
+      }
+
+      function getWeekDayData(weekId, iso) {
+        const w = getWeekData(weekId);
+        if (!w.days[iso]) {
+          w.days[iso] = { focus: '', hours: {}, special: ['', '', ''] };
+        }
+        return w.days[iso];
+      }
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // 3. TOAST & MODAL HELPERS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function openModal({ title, bodyHtml, actions }) {
+        const backdrop = document.getElementById('modal-backdrop');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const actionsEl = document.getElementById('modal-actions');
+        actionsEl.innerHTML = '';
+        actions.forEach((act) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = act.label;
+          btn.className = act.className || 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors';
+          btn.addEventListener('click', () => act.onClick());
+          actionsEl.appendChild(btn);
+        });
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+      }
+
+      // =========================================================================
+      // 4. NAVIGATION HELPERS
+      // =========================================================================
+      function setView(view, opts = {}) {
+        state.ui.view = view;
+        if (typeof opts.monthIdx === 'number') {
+          state.ui.monthIdx = opts.monthIdx;
+          if (view === 'week' && typeof opts.weekIdx !== 'number') {
+            const found = WEEKS_2027.findIndex((w) => w.primaryMonth === opts.monthIdx);
+            if (found !== -1) state.ui.weekIdx = found;
+          }
+        }
+        if (typeof opts.weekIdx === 'number') {
+          state.ui.weekIdx = Math.max(0, Math.min(WEEKS_2027.length - 1, opts.weekIdx));
+          state.ui.monthIdx = WEEKS_2027[state.ui.weekIdx].primaryMonth;
+        }
+        saveState();
+        render();
+      }
+
+      function jumpToDateWeek(iso) {
+        const idx = WEEKS_2027.findIndex((w) => w.days.some((d) => d.iso === iso));
+        if (idx !== -1) {
+          setView('week', { weekIdx: idx });
+        }
+      }
+
+      // =========================================================================
+      // 5. RENDER CHROME (NAV + MONTH TABS)
+      // =========================================================================
+      function renderChrome() {
+        // Main nav active state
+        document.querySelectorAll('#main-nav .nav-btn').forEach((btn) => {
+          const active = btn.dataset.view === state.ui.view;
+          btn.className = `nav-btn px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+            active
+              ? 'bg-sand-200 text-ink-900 font-semibold shadow-sm'
+              : 'text-sand-100/85 hover:bg-white/10 hover:text-white'
+          }`;
+        });
+
+        // Month tabs ribbon
+        const ribbon = document.getElementById('month-tabs-container');
+        const activeMonth = state.ui.monthIdx;
+        const isMonthScoped = ['challenge', 'month', 'week'].includes(state.ui.view);
+        ribbon.innerHTML = MONTHS.map((m) => {
+          const isCurrent = isMonthScoped && m.idx === activeMonth;
+          const mData = state.months[m.idx];
+          const checkedCount = Object.values(mData.challengeDays || {}).filter(Boolean).length;
+          return `
+            <button data-month-tab="${m.idx}" class="month-tab-btn flex items-center gap-1 px-2.5 py-1 rounded text-xs font-display font-semibold tracking-wider uppercase transition-all whitespace-nowrap ${
+              isCurrent
+                ? 'bg-ink-900 text-sand-200 shadow-sm'
+                : 'text-ink-900/75 hover:bg-ink-900/10 hover:text-ink-900'
+            }">
+              <span>${m.short}</span>
+              ${checkedCount > 0 ? `<span class="text-[9px] font-sans px-1 rounded-full ${isCurrent ? 'bg-sand-200/20 text-sand-200' : 'bg-ink-900/10 text-ink-700'}">${checkedCount}/30</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        ribbon.querySelectorAll('.month-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mIdx = Number(btn.dataset.monthTab);
+            const targetView = ['challenge', 'month', 'week'].includes(state.ui.view) ? state.ui.view : 'month';
+            setView(targetView, { monthIdx: mIdx });
+          });
+        });
+      }
+
+      // =========================================================================
+      // 6. VIEW: YEAR AT A GLANCE (2027 & 2028)
+      // =========================================================================
+      function renderMiniMonth(year, monthIdx, clickable) {
+        const firstDow = new Date(year, monthIdx, 1).getDay();
+        const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+        let cells = '';
+        for (let i = 0; i < firstDow; i++) {
+          cells += `<div></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const hasEvent = year === 2027 && Boolean(state.dayEvents[iso]);
+          const isHoliday = year === 2027 && Boolean(HOLIDAYS_2027_MAP[iso]);
+          cells += `
+            <div class="text-center text-[11px] leading-5 rounded ${
+              hasEvent
+                ? 'bg-sand-200 font-bold text-ink-900'
+                : isHoliday
+                  ? 'font-bold text-sand-500'
+                  : 'text-ink-700'
+            }">${d}</div>
+          `;
+        }
+        return `
+          <div ${clickable ? `data-jump-month="${monthIdx}"` : ''} class="p-2 rounded-lg border border-transparent ${
+            clickable ? 'cursor-pointer hover:border-sand-300 hover:bg-sand-50 transition-colors' : ''
+          }">
+            <div class="font-display text-xs font-bold tracking-wider uppercase text-center text-ink-900 mb-1.5">
+              ${MONTHS[monthIdx].name}
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] font-display font-semibold text-sand-500 mb-0.5">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div class="grid grid-cols-7 gap-y-0.5">
+              ${cells}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderYearView(root) {
+        const renderYearColumn = (year, holidays, clickable) => `
+          <section class="flex flex-col">
+            <div class="bg-sand-200 px-5 py-3 flex items-center justify-between dotted-border-b">
+              <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-wider text-ink-900">${year}</h2>
+              <span class="text-xs text-ink-700 font-medium">${clickable ? 'Click any month to open' : 'Future planning reference'}</span>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${Array.from({ length: 12 }, (_, m) => renderMiniMonth(year, m, clickable)).join('')}
+            </div>
+            <div class="mx-4 sm:mx-5 mb-4">
+              <div class="bg-sand-200 px-3 py-1 font-display text-xs font-bold uppercase tracking-wider text-ink-900">
+                U.S. HOLIDAYS — ${year}
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1 p-3 text-[11px] border border-t-0 border-sand-200 bg-sand-50/40">
+                ${holidays.map(([dt, name]) => `
+                  <div class="flex gap-1.5">
+                    <span class="font-display font-bold text-ink-900 shrink-0 w-11">${dt}</span>
+                    <span class="text-ink-700 truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="mx-4 sm:mx-5 mb-5">
+              <label class="block font-display text-xs font-bold uppercase tracking-wider text-ink-900 mb-1">${year} NOTES</label>
+              <textarea data-year-note="${year}" rows="3" placeholder="Key dates, trips, milestones for ${year}..." class="w-full dot-grid border border-sand-300 rounded-lg p-2.5 text-xs text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/20 resize-y">${escapeHtml(state.yearNotes[year] || '')}</textarea>
+            </div>
+          </section>
+        `;
+
+        root.innerHTML = `
+          <div class="grid grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-sand-300">
+            ${renderYearColumn(2027, US_HOLIDAYS_2027_LIST, true)}
+            ${renderYearColumn(2028, US_HOLIDAYS_2028_LIST, false)}
+          </div>
+        `;
+
+        root.querySelectorAll('[data-jump-month]').forEach((el) => {
+          el.addEventListener('click', () => setView('month', { monthIdx: Number(el.dataset.jumpMonth) }));
+        });
+        root.querySelectorAll('[data-year-note]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            state.yearNotes[ta.dataset.yearNote] = ta.value;
+            scheduleSave();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 7. VIEW: STEP 1 — MY VISION (12 LIFE CIRCLES)
+      // =========================================================================
+      function renderVisionView(root) {
+        root.innerHTML = `
+          <div class="p-5 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 mb-6 dotted-border-b">
+              <div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-ink-900">
+                  step 1: <span class="text-sand-400">my vision</span>
+                </h1>
+                <p class="text-xs sm:text-sm font-semibold text-ink-700 mt-0.5">
+                  What do I want this year to look like? To feel like?
+                </p>
+              </div>
+              <p class="text-xs text-ink-500 max-w-md md:text-right">
+                Within each circle ask yourself what is most important to you and what you can do to improve upon these areas for a more balanced life.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              ${VISION_AREAS.map((area) => `
+                <div class="vision-circle flex flex-col items-center justify-start p-6 sm:p-7 text-center shadow-inner">
+                  <label for="vision_${area.id}" class="font-display text-sm sm:text-base font-bold tracking-wide text-ink-900 mb-2">
+                    ${area.label}
+                  </label>
+                  <textarea
+                    id="vision_${area.id}"
+                    data-vision-id="${area.id}"
+                    placeholder="${escapeHtml(area.hint || 'Write your 2027 vision...')}"
+                    class="w-full flex-1 bg-transparent text-center text-xs sm:text-sm text-ink-900 placeholder:text-ink-500/70 resize-none focus:outline-none leading-relaxed"
+                  >${escapeHtml(state.vision[area.id] || '')}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-vision-id]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            state.vision[ta.dataset.visionId] = ta.value;
+            scheduleSave();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 8. VIEW: STEP 2 — MONTHLY GOALS OVERVIEW (12 MONTHS / 12 GOALS)
+      // =========================================================================
+      function renderGoalsOverview(root) {
+        root.innerHTML = `
+          <div class="p-5 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-2 pb-3 mb-6 dotted-border-b">
+              <div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-ink-900">
+                  step 2: <span class="text-sand-400">my monthly goals overview</span>
+                </h1>
+                <p class="text-xs sm:text-sm font-semibold text-ink-700 mt-0.5">
+                  12 months / 12 goals — synced directly with each month’s 30-Day Challenge spread.
+                </p>
+              </div>
+              <p class="text-xs text-ink-500">Click "Open 30-Day" on any circle to set action steps & track daily progress.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              ${MONTHS.map((m) => {
+                const md = state.months[m.idx];
+                const doneDays = Object.values(md.challengeDays || {}).filter(Boolean).length;
+                return `
+                  <div class="vision-circle flex flex-col items-center justify-between p-6 text-center shadow-inner relative">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <span class="font-display text-sm font-bold tracking-wider uppercase text-ink-900">${m.name}</span>
+                      <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-ink-900/10 text-ink-900">${doneDays}/30</span>
+                    </div>
+                    <textarea
+                      data-overview-goal="${m.idx}"
+                      placeholder="Set your ${m.name.toLowerCase()} goal..."
+                      class="w-full flex-1 bg-transparent text-center text-xs sm:text-sm text-ink-900 placeholder:text-ink-500/70 resize-none focus:outline-none my-1 leading-relaxed"
+                    >${escapeHtml(md.goal || '')}</textarea>
+                    <button data-open-challenge="${m.idx}" class="mt-1 px-2.5 py-1 rounded-full bg-ink-900 text-sand-200 text-[10px] font-display uppercase tracking-wider hover:bg-ink-700 transition-colors">
+                      Open 30-Day
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-overview-goal]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            state.months[Number(ta.dataset.overviewGoal)].goal = ta.value;
+            scheduleSave();
+          });
+        });
+        root.querySelectorAll('[data-open-challenge]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setView('challenge', { monthIdx: Number(btn.dataset.openChallenge) });
+          });
+        });
+      }
+
+      // =========================================================================
+      // 9. VIEW: MONTHLY GOAL & 30-DAY CHALLENGE SPREAD
+      // =========================================================================
+      function renderChallengeView(root) {
+        const m = MONTHS[state.ui.monthIdx];
+        const md = state.months[m.idx];
+        const checkedDays = Object.values(md.challengeDays || {}).filter(Boolean).length;
+        const pct = Math.round((checkedDays / 30) * 100);
+
+        // Calculate longest streak
+        let streak = 0;
+        let current = 0;
+        for (let d = 1; d <= 30; d++) {
+          if (md.challengeDays && md.challengeDays[d]) {
+            current++;
+            if (current > streak) streak = current;
+          } else {
+            current = 0;
+          }
+        }
+
+        root.innerHTML = `
+          <!-- Month Dark Quote Cover Banner -->
+          <div class="bg-ink-900 text-sand-200 px-5 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-display tracking-widest uppercase text-sand-300/80 mb-1">${m.name} 2027</div>
+              <div class="font-display text-2xl sm:text-3xl font-bold tracking-wide leading-tight text-sand-200">
+                ${escapeHtml(m.quote).replace(/\n/g, ' ')}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="ch-prev-month" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors flex items-center gap-1">
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
+              </button>
+              <button id="ch-to-month" class="px-3 py-1.5 rounded-lg bg-sand-200 text-ink-900 hover:bg-sand-100 text-xs font-semibold transition-colors">
+                Monthly Calendar
+              </button>
+              <button id="ch-next-month" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-colors flex items-center gap-1">
+                Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Two-Page Spread -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-sand-300">
+            <!-- LEFT PAGE: Monthly Goal, 6 Action Steps, Reflection -->
+            <div class="p-5 sm:p-7 flex flex-col gap-6">
+              <!-- Big Monthly Goal Circle -->
+              <div class="flex justify-center">
+                <div class="vision-circle w-56 sm:w-64 flex flex-col items-center justify-start p-6 text-center shadow-inner">
+                  <label for="ch-monthly-goal" class="font-display text-sm font-bold uppercase tracking-wider text-ink-900 mb-2">
+                    monthly goal
+                  </label>
+                  <textarea id="ch-monthly-goal" placeholder="What is your main goal for ${m.name.toLowerCase()}?" class="w-full flex-1 bg-transparent text-center text-sm text-ink-900 placeholder:text-ink-500/70 resize-none focus:outline-none leading-relaxed">${escapeHtml(md.goal || '')}</textarea>
+                </div>
+              </div>
+
+              <!-- 6 Action Steps Circles -->
+              <div>
+                <div class="text-center font-display text-xs font-bold uppercase tracking-wider text-ink-700 mb-3">
+                  action steps
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 max-w-lg mx-auto">
+                  ${[0, 1, 2, 3, 4, 5].map((i) => `
+                    <div class="vision-circle flex flex-col items-center justify-center p-4 text-center shadow-inner">
+                      <span class="text-[10px] font-display font-bold text-ink-500 mb-1">STEP ${i + 1}</span>
+                      <textarea data-action-step="${i}" placeholder="Action step..." class="w-full flex-1 bg-transparent text-center text-xs text-ink-900 placeholder:text-ink-500/60 resize-none focus:outline-none leading-snug">${escapeHtml((md.actionSteps && md.actionSteps[i]) || '')}</textarea>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Month-End Reflection -->
+              <div class="space-y-4 pt-2 border-t border-sand-200">
+                <div>
+                  <label class="block font-display text-xs font-bold tracking-wide text-ink-900 mb-1">
+                    This month I did / did not reach my goal. Why?
+                  </label>
+                  <textarea id="ch-reflection-why" rows="2" placeholder="Reflect on what worked and what got in the way..." class="w-full border-b border-dotted border-ink-500 bg-sand-50/40 rounded px-2.5 py-1.5 text-xs text-ink-900 focus:outline-none focus:bg-sand-50">${escapeHtml(md.reflectionWhy || '')}</textarea>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="font-display text-xs font-bold tracking-wide text-ink-900">
+                      Overall I would rate my effort toward my goal (1 → 10)
+                    </label>
+                    <span id="effort-display" class="text-xs font-bold text-ink-900">${md.effortRating ? `${md.effortRating} / 10` : 'Not rated'}</span>
+                  </div>
+                  <div class="flex items-center gap-1 flex-wrap">
+                    ${Array.from({ length: 10 }, (_, idx) => {
+                      const val = idx + 1;
+                      const active = md.effortRating === val;
+                      return `
+                        <button type="button" data-effort="${val}" class="w-7 h-7 rounded-full text-xs font-display font-bold transition-colors border ${
+                          active
+                            ? 'bg-ink-900 text-sand-200 border-ink-900'
+                            : 'bg-white text-ink-700 border-sand-300 hover:bg-sand-200'
+                        }">${val}</button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-display text-xs font-bold tracking-wide text-ink-900 mb-1">
+                    Next steps:
+                  </label>
+                  <textarea id="ch-next-steps" rows="2" placeholder="Carry momentum into next month..." class="w-full border-b border-dotted border-ink-500 bg-sand-50/40 rounded px-2.5 py-1.5 text-xs text-ink-900 focus:outline-none focus:bg-sand-50">${escapeHtml(md.nextSteps || '')}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT PAGE: 30-DAY CHALLENGE TRACKER -->
+            <div class="p-5 sm:p-7 flex flex-col justify-between gap-6 bg-sand-50/30">
+              <div>
+                <div class="text-center mb-6">
+                  <div class="inline-flex items-center gap-2 font-display text-2xl font-bold tracking-widest text-ink-900">
+                    <span>COMMIT</span>
+                    <span class="px-2 py-0.5 rounded bg-sand-200 text-ink-900">30</span>
+                  </div>
+                  <div class="font-display text-xs font-bold tracking-[0.2em] uppercase text-ink-700 mt-1">
+                    30-DAY CHALLENGE
+                  </div>
+                </div>
+
+                <!-- Commitment Input -->
+                <div class="mb-6">
+                  <label for="ch-commit-to" class="block font-display text-sm font-bold text-ink-900 mb-1.5">
+                    This month, I commit to:
+                  </label>
+                  <textarea id="ch-commit-to" rows="2" placeholder="e.g., OTF 3x/wk, 20 min daily crochet, stretch after runs, prep labs early..." class="w-full bg-white border border-sand-300 rounded-lg px-3 py-2 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/20">${escapeHtml(md.commitTo || '')}</textarea>
+                </div>
+
+                <!-- Progress Bar & Stats -->
+                <div class="bg-white rounded-xl border border-sand-200 p-3.5 mb-5 flex items-center justify-between gap-4">
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between text-xs font-semibold text-ink-700 mb-1.5">
+                      <span>Progress: <strong class="text-ink-900">${checkedDays} / 30 days</strong> (${pct}%)</span>
+                      <span>Best streak: <strong class="text-ink-900">${streak}d</strong></span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-sand-100 overflow-hidden">
+                      <div class="h-full bg-ink-900 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 30 Interactive Day Circles -->
+                <div class="grid grid-cols-5 sm:grid-cols-7 gap-2.5 sm:gap-3 justify-items-center mb-6">
+                  ${Array.from({ length: 30 }, (_, idx) => {
+                    const dayNum = idx + 1;
+                    const isChecked = Boolean(md.challengeDays && md.challengeDays[dayNum]);
+                    return `
+                      <button type="button" data-challenge-day="${dayNum}" aria-pressed="${isChecked}" class="day-circle w-11 h-11 rounded-full border-2 flex items-center justify-center font-display text-sm font-bold ${
+                        isChecked
+                          ? 'checked shadow-sm'
+                          : 'bg-white border-sand-300 text-sand-500 hover:border-ink-900 hover:text-ink-900'
+                      }">
+                        ${isChecked ? '<i data-lucide="check" class="w-5 h-5 stroke-[3]"></i>' : dayNum}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Reward -->
+                <div>
+                  <label for="ch-reward" class="block font-display text-sm font-bold text-ink-900 mb-1.5">
+                    My reward:
+                  </label>
+                  <input id="ch-reward" type="text" value="${escapeHtml(md.reward || '')}" placeholder="How will you celebrate completing all 30 days?" class="w-full bg-white border border-sand-300 rounded-lg px-3 py-2 text-sm text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/20" />
+                </div>
+              </div>
+
+              <div class="text-center pt-4 border-t border-sand-200">
+                <p class="font-display text-sm font-bold tracking-wider text-ink-900">progress, 30 days at a time.</p>
+                <p class="text-[11px] text-ink-500 mt-0.5">Don’t break the chain!</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Event bindings
+        document.getElementById('ch-prev-month').addEventListener('click', () => {
+          setView('challenge', { monthIdx: (state.ui.monthIdx + 11) % 12 });
+        });
+        document.getElementById('ch-next-month').addEventListener('click', () => {
+          setView('challenge', { monthIdx: (state.ui.monthIdx + 1) % 12 });
+        });
+        document.getElementById('ch-to-month').addEventListener('click', () => {
+          setView('month', { monthIdx: state.ui.monthIdx });
+        });
+
+        document.getElementById('ch-monthly-goal').addEventListener('input', (e) => {
+          md.goal = e.target.value;
+          scheduleSave();
+        });
+        root.querySelectorAll('[data-action-step]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            if (!Array.isArray(md.actionSteps)) md.actionSteps = ['', '', '', '', '', ''];
+            md.actionSteps[Number(ta.dataset.actionStep)] = ta.value;
+            scheduleSave();
+          });
+        });
+        document.getElementById('ch-reflection-why').addEventListener('input', (e) => {
+          md.reflectionWhy = e.target.value;
+          scheduleSave();
+        });
+        document.getElementById('ch-next-steps').addEventListener('input', (e) => {
+          md.nextSteps = e.target.value;
+          scheduleSave();
+        });
+        document.getElementById('ch-commit-to').addEventListener('input', (e) => {
+          md.commitTo = e.target.value;
+          scheduleSave();
+        });
+        document.getElementById('ch-reward').addEventListener('input', (e) => {
+          md.reward = e.target.value;
+          scheduleSave();
+        });
+
+        root.querySelectorAll('[data-effort]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.dataset.effort);
+            md.effortRating = md.effortRating === val ? 0 : val;
+            saveState();
+            render();
+          });
+        });
+
+        root.querySelectorAll('[data-challenge-day]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const d = Number(btn.dataset.challengeDay);
+            if (!md.challengeDays) md.challengeDays = {};
+            md.challengeDays[d] = !md.challengeDays[d];
+            saveState();
+            render();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 10. VIEW: MONTHLY CALENDAR SPREAD (SUNDAY START)
+      // =========================================================================
+      function renderMonthView(root) {
+        const m = MONTHS[state.ui.monthIdx];
+        const md = state.months[m.idx];
+        const firstDay = new Date(2027, m.idx, 1);
+        const startDow = firstDay.getDay();
+        const totalCells = Math.ceil((startDow + m.days) / 7) * 7;
+
+        const cellsHtml = [];
+        for (let i = 0; i < totalCells; i++) {
+          const dt = new Date(2027, m.idx, 1 - startDow + i);
+          const iso = toISODate(dt);
+          const inMonth = dt.getMonth() === m.idx;
+          const holidays = HOLIDAYS_2027_MAP[iso] || [];
+          const val = state.dayEvents[iso] || '';
+
+          cellsHtml.push(`
+            <div class="min-h-[96px] sm:min-h-[112px] p-1.5 sm:p-2 border-b border-r border-dotted border-ink-500/50 flex flex-col ${
+              inMonth ? 'bg-white' : 'bg-sand-50/70'
+            }">
+              <div class="flex items-start justify-between gap-1 mb-1">
+                <button type="button" data-jump-week="${iso}" title="Open this week" class="font-display text-sm font-bold leading-none px-1 py-0.5 rounded hover:bg-sand-200 transition-colors ${
+                  inMonth ? 'text-ink-900' : 'text-ink-300'
+                }">
+                  ${dt.getDate()}
+                </button>
+                ${holidays.length ? `
+                  <div class="text-[9px] leading-tight text-right text-sand-500 font-medium truncate max-w-[75%]" title="${escapeHtml(holidays.join(', '))}">
+                    ${holidays.map((h) => `<div>${escapeHtml(h)}</div>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+              <textarea
+                data-day-event="${iso}"
+                placeholder="${inMonth ? '' : ''}"
+                class="auto-expand w-full flex-1 bg-transparent text-[11px] leading-snug text-ink-900 resize-none focus:outline-none focus:bg-sand-100/60 rounded p-0.5"
+              >${escapeHtml(val)}</textarea>
+            </div>
+          `);
+        }
+
+        root.innerHTML = `
+          <!-- Header Bar -->
+          <div class="bg-sand-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 dotted-border-b">
+            <div class="flex items-center gap-3">
+              <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wider text-ink-900">
+                ${m.short} 2027
+              </h1>
+              <div class="flex items-center gap-1">
+                <button id="mo-prev" class="p-1.5 rounded-lg bg-white/70 hover:bg-white text-ink-900 transition-colors" title="Previous month">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button id="mo-next" class="p-1.5 rounded-lg bg-white/70 hover:bg-white text-ink-900 transition-colors" title="Next month">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="mo-to-challenge" class="px-3 py-1.5 rounded-lg bg-ink-900 text-sand-200 hover:bg-ink-700 text-xs font-semibold transition-colors">
+                30-Day Challenge
+              </button>
+              <button id="mo-to-week" class="px-3 py-1.5 rounded-lg bg-white text-ink-900 border border-sand-400/60 hover:bg-sand-50 text-xs font-semibold transition-colors">
+                Weekly Spread
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-[230px_1fr]">
+            <!-- Left Sidebar: This month I commit to + Notes -->
+            <aside class="dot-grid border-b lg:border-b-0 lg:border-r border-dotted border-ink-500/60 p-4 flex flex-col gap-4">
+              <div>
+                <label for="mo-commit-to" class="block font-display text-xs font-bold uppercase tracking-wider text-ink-900 mb-1.5">
+                  This month, I commit to:
+                </label>
+                <textarea id="mo-commit-to" rows="3" placeholder="Synced with your 30-Day Challenge..." class="w-full bg-sand-100/70 border border-sand-300 rounded-lg p-2 text-xs text-ink-900 focus:outline-none focus:ring-2 focus:ring-ink-900/20 resize-none">${escapeHtml(md.commitTo || '')}</textarea>
+              </div>
+              <div class="flex-1 flex flex-col">
+                <label for="mo-notes" class="block font-display text-xs font-bold uppercase tracking-wider text-ink-900 mb-1.5">
+                  NOTES
+                </label>
+                <textarea id="mo-notes" rows="10" placeholder="Monthly reminders, birthdays, projects..." class="auto-expand w-full flex-1 bg-transparent text-xs text-ink-900 leading-relaxed focus:outline-none resize-none">${escapeHtml(md.monthNotes || '')}</textarea>
+              </div>
+            </aside>
+
+            <!-- Calendar Grid -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[640px]">
+                <div class="grid grid-cols-7 bg-sand-100/80 border-b border-dotted border-ink-500/60">
+                  ${DAY_NAMES.map((dn) => `
+                    <div class="py-2 px-2 font-display text-xs font-bold tracking-wider text-ink-900 border-r border-dotted border-ink-500/40 last:border-r-0">
+                      ${dn}
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="grid grid-cols-7">
+                  ${cellsHtml.join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('mo-prev').addEventListener('click', () => {
+          setView('month', { monthIdx: (state.ui.monthIdx + 11) % 12 });
+        });
+        document.getElementById('mo-next').addEventListener('click', () => {
+          setView('month', { monthIdx: (state.ui.monthIdx + 1) % 12 });
+        });
+        document.getElementById('mo-to-challenge').addEventListener('click', () => {
+          setView('challenge', { monthIdx: state.ui.monthIdx });
+        });
+        document.getElementById('mo-to-week').addEventListener('click', () => {
+          setView('week', { monthIdx: state.ui.monthIdx });
+        });
+
+        document.getElementById('mo-commit-to').addEventListener('input', (e) => {
+          md.commitTo = e.target.value;
+          scheduleSave();
+        });
+        document.getElementById('mo-notes').addEventListener('input', (e) => {
+          md.monthNotes = e.target.value;
+          scheduleSave();
+        });
+
+        root.querySelectorAll('[data-day-event]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            state.dayEvents[ta.dataset.dayEvent] = ta.value;
+            scheduleSave();
+          });
+        });
+        root.querySelectorAll('[data-jump-week]').forEach((btn) => {
+          btn.addEventListener('click', () => jumpToDateWeek(btn.dataset.jumpWeek));
+        });
+      }
+
+      // =========================================================================
+      // 11. VIEW: WEEKLY SPREAD (Signature Commit30 Layout)
+      // =========================================================================
+      function renderWeekView(root) {
+        const week = WEEKS_2027[state.ui.weekIdx];
+        const wData = getWeekData(week.id);
+        const layout = state.ui.weekLayout; // 'full' | 'left' | 'right'
+
+        let visibleDays = week.days;
+        if (layout === 'left') visibleDays = week.days.slice(0, 3);  // Sun-Tue
+        if (layout === 'right') visibleDays = week.days.slice(3, 7); // Wed-Sat
+
+        const renderTodoList = (listKey, title) => {
+          const items = wData[listKey] || [];
+          return `
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-xs font-bold tracking-wider uppercase text-ink-900">${title}</span>
+                <button type="button" data-add-todo="${listKey}" class="text-[11px] text-ink-500 hover:text-ink-900 flex items-center gap-0.5 font-medium">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Add
+                </button>
+              </div>
+              <div class="space-y-1.5">
+                ${items.map((item) => `
+                  <div class="group flex items-start gap-1.5">
+                    <button type="button" data-toggle-todo="${listKey}:${item.id}" class="mt-0.5 w-3.5 h-3.5 rounded-[2px] border border-sand-400 flex items-center justify-center shrink-0 transition-colors ${
+                      item.done ? 'bg-ink-900 border-ink-900 text-sand-200' : 'bg-white hover:border-ink-900'
+                    }">
+                      ${item.done ? '<i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>' : ''}
+                    </button>
+                    <input
+                      type="text"
+                      data-edit-todo="${listKey}:${item.id}"
+                      value="${escapeHtml(item.text)}"
+                      placeholder="To do..."
+                      class="planner-input text-xs leading-tight py-0.5 border-b border-transparent focus:border-sand-300 ${
+                        item.done ? 'line-through text-ink-300' : 'text-ink-900'
+                      }"
+                    />
+                    <button type="button" data-del-todo="${listKey}:${item.id}" title="Remove item" class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-ink-300 hover:text-red-500 transition-opacity p-0.5">
+                      <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        };
+
+        // Build day columns HTML
+        const colGridClass = layout === 'left'
+          ? 'grid-cols-3'
+          : layout === 'right'
+            ? 'grid-cols-4'
+            : 'grid-cols-7';
+
+        const minGridWidth = layout === 'full' ? 'min-w-[820px]' : 'min-w-[460px]';
+
+        root.innerHTML = `
+          <!-- Weekly Toolbar -->
+          <div class="bg-sand-50 px-4 sm:px-6 py-3 border-b border-sand-300 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wider text-ink-900 uppercase">
+                ${week.label}
+              </h1>
+              <div class="flex items-center gap-1">
+                <button id="wk-prev" class="p-1.5 rounded-lg bg-white border border-sand-300 hover:bg-sand-200 text-ink-900 transition-colors" title="Previous week">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <select id="wk-select" aria-label="Select week" class="bg-white border border-sand-300 rounded-lg px-2 py-1 text-xs font-medium text-ink-900 focus:outline-none">
+                  ${WEEKS_2027.map((w) => `<option value="${w.index}" ${w.index === week.index ? 'selected' : ''}>Wk ${w.index + 1}: ${w.label}</option>`).join('')}
+                </select>
+                <button id="wk-next" class="p-1.5 rounded-lg bg-white border border-sand-300 hover:bg-sand-200 text-ink-900 transition-colors" title="Next week">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <!-- Spread View Switcher (great for smaller screens or book-style view) -->
+              <div class="inline-flex rounded-lg border border-sand-300 bg-white p-0.5 text-[11px] font-medium">
+                <button type="button" data-wk-layout="full" class="px-2 py-1 rounded-md transition-colors ${layout === 'full' ? 'bg-ink-900 text-sand-200' : 'text-ink-700 hover:bg-sand-100'}">Full Week</button>
+                <button type="button" data-wk-layout="left" class="px-2 py-1 rounded-md transition-colors ${layout === 'left' ? 'bg-ink-900 text-sand-200' : 'text-ink-700 hover:bg-sand-100'}">Sun–Tue</button>
+                <button type="button" data-wk-layout="right" class="px-2 py-1 rounded-md transition-colors ${layout === 'right' ? 'bg-ink-900 text-sand-200' : 'text-ink-700 hover:bg-sand-100'}">Wed–Sat</button>
+              </div>
+              <button type="button" id="btn-customize-rows" class="px-2.5 py-1.5 rounded-lg bg-sand-200/80 hover:bg-sand-200 text-ink-900 text-xs font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Bottom 3 Rows</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Weekly Grid Area -->
+          <div class="grid grid-cols-1 lg:grid-cols-[215px_1fr]">
+            <!-- Left Sidebar: This Week I Commit To + Life To Do + Work To Do -->
+            <aside class="border-b lg:border-b-0 lg:border-r border-ink-900/20 flex flex-col bg-white">
+              <div class="bg-sand-200 p-3 border-b border-ink-900/30">
+                <label for="wk-commit-to" class="block font-display text-xs font-bold tracking-wide text-ink-900 mb-1">
+                  This week, I commit to:
+                </label>
+                <textarea id="wk-commit-to" rows="2" placeholder="Your weekly focus..." class="w-full bg-white/60 rounded px-2 py-1 text-xs text-ink-900 focus:outline-none focus:bg-white resize-none">${escapeHtml(wData.commitTo || '')}</textarea>
+              </div>
+              <div class="p-3.5 space-y-5 flex-1">
+                ${renderTodoList('lifeTodos', 'LIFE TO DO')}
+                <div class="border-t border-dotted border-sand-300 pt-4">
+                  ${renderTodoList('workTodos', 'SCHOOL & WORK TO DO')}
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Schedule Area -->
+            <div class="overflow-x-auto flex flex-col">
+              <div class="${minGridWidth} flex-1 flex flex-col">
+                <!-- Day Headers -->
+                <div class="grid grid-cols-[54px_1fr] border-b border-ink-900/40 bg-white">
+                  <div class="bg-sand-100/60"></div>
+                  <div class="grid ${colGridClass} divide-x divide-ink-900/25">
+                    ${visibleDays.map((d) => {
+                      const holidays = HOLIDAYS_2027_MAP[d.iso] || [];
+                      return `
+                        <div class="px-2 py-2 flex items-center justify-center gap-1.5 flex-wrap">
+                          <span class="font-display text-xs sm:text-sm font-bold tracking-wider text-ink-900">${DAY_NAMES[d.dow]}</span>
+                          <span class="w-6 h-6 rounded-full bg-sand-200 text-ink-900 font-display text-xs font-bold inline-flex items-center justify-center">${d.day}</span>
+                          ${holidays.length ? `<span class="w-full text-center text-[9px] text-sand-500 font-medium truncate" title="${escapeHtml(holidays.join(', '))}">${escapeHtml(holidays[0])}</span>` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Daily Focus Box Row (Warm Beige) -->
+                <div class="grid grid-cols-[54px_1fr] bg-sand-200 border-b border-ink-900/40">
+                  <div class="flex items-center justify-center text-[9px] font-display font-bold uppercase text-ink-700 [writing-mode:vertical-rl] rotate-180 py-1" title="Daily Focus Box">
+                    FOCUS
+                  </div>
+                  <div class="grid ${colGridClass} divide-x divide-ink-900/25">
+                    ${visibleDays.map((d) => {
+                      const dd = getWeekDayData(week.id, d.iso);
+                      return `
+                        <div class="p-1.5">
+                          <textarea
+                            data-wk-focus="${d.iso}"
+                            rows="1"
+                            placeholder="Daily priority..."
+                            class="auto-expand w-full bg-transparent text-[11px] font-medium text-ink-900 placeholder:text-ink-500/50 resize-none focus:outline-none focus:bg-white/40 rounded px-1 leading-snug"
+                          >${escapeHtml(dd.focus || '')}</textarea>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Half-Hour Rows (5:00 AM – 8:00 PM) -->
+                <div>
+                  ${WEEKLY_HOURS.map((hr) => {
+                    const isBlockEnd = hr.key === '9:30' || hr.key === '14:30';
+                    const rowBorder = isBlockEnd
+                      ? 'border-b-2 border-dotted border-ink-900/60'
+                      : hr.isHalf
+                        ? 'border-b border-sand-300/80'
+                        : 'border-b border-dashed border-sand-200';
+                    return `
+                      <div class="grid grid-cols-[54px_1fr] ${rowBorder} ${hr.isHalf ? 'bg-sand-50/35' : 'bg-white'}">
+                        <div class="bg-sand-100/80 text-center text-[10px] font-display ${hr.isHalf ? 'font-normal text-ink-500/75' : 'font-semibold text-ink-700'} py-1.5 px-1 select-none border-r border-sand-200 flex items-start justify-center leading-tight">
+                          ${hr.label}
+                        </div>
+                        <div class="grid ${colGridClass} divide-x divide-ink-900/20">
+                          ${visibleDays.map((d) => {
+                            const dd = getWeekDayData(week.id, d.iso);
+                            const val = (dd.hours && (dd.hours[hr.key] || (hr.legacyKey ? dd.hours[hr.legacyKey] : ''))) || '';
+                            return `
+                              <div class="px-1.5 py-1">
+                                <textarea
+                                  rows="1"
+                                  data-wk-hour="${d.iso}|${hr.key}"
+                                  class="auto-expand planner-input text-[11px] text-ink-900 leading-snug resize-none rounded px-0.5 py-0.5 block"
+                                >${escapeHtml(val)}</textarea>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Three Special Rows (Top 3 / Meals / Custom Categories) -->
+                <div class="bg-sand-100 border-t border-ink-900/40 border-b border-ink-900/50">
+                  ${[0, 1, 2].map((rowIdx) => `
+                    <div class="grid grid-cols-[54px_1fr] ${rowIdx < 2 ? 'border-b border-dotted border-ink-500/50' : ''}">
+                      <div class="bg-sand-200/70 flex items-center justify-center text-[9px] font-display font-bold text-ink-700 px-0.5 text-center leading-tight border-r border-sand-300" title="${escapeHtml(state.specialRowLabels[rowIdx])}">
+                        ${escapeHtml(state.specialRowLabels[rowIdx].split(' ')[0].slice(0, 7))}
+                      </div>
+                      <div class="grid ${colGridClass} divide-x divide-ink-900/20">
+                        ${visibleDays.map((d) => {
+                          const dd = getWeekDayData(week.id, d.iso);
+                          const val = (dd.special && dd.special[rowIdx]) || '';
+                          return `
+                            <div class="px-1.5 py-1">
+                              <textarea
+                                rows="1"
+                                data-wk-special="${d.iso}:${rowIdx}"
+                                placeholder="${escapeHtml(state.specialRowLabels[rowIdx])}"
+                                class="auto-expand planner-input text-[11px] text-ink-900 placeholder:text-ink-500/45 leading-snug resize-none rounded px-0.5 py-0.5 block"
+                              >${escapeHtml(val)}</textarea>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Bottom Dotted Notes Section -->
+                <div class="dot-grid p-3.5 sm:p-4">
+                  <label for="wk-notes" class="block font-display text-xs font-bold tracking-wider uppercase text-ink-900 mb-1">
+                    NOTES
+                  </label>
+                  <textarea id="wk-notes" rows="3" placeholder="Weekly brain dump / Aviva feed / cat supplies / grocery list..." class="auto-expand w-full bg-transparent text-xs text-ink-900 leading-relaxed focus:outline-none resize-none">${escapeHtml(wData.notes || '')}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // Bindings
+        document.getElementById('wk-prev').addEventListener('click', () => {
+          if (state.ui.weekIdx > 0) setView('week', { weekIdx: state.ui.weekIdx - 1 });
+        });
+        document.getElementById('wk-next').addEventListener('click', () => {
+          if (state.ui.weekIdx < WEEKS_2027.length - 1) setView('week', { weekIdx: state.ui.weekIdx + 1 });
+        });
+        document.getElementById('wk-select').addEventListener('change', (e) => {
+          setView('week', { weekIdx: Number(e.target.value) });
+        });
+
+        root.querySelectorAll('[data-wk-layout]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.ui.weekLayout = btn.dataset.wkLayout;
+            saveState();
+            render();
+          });
+        });
+
+        document.getElementById('btn-customize-rows').addEventListener('click', openSpecialRowsModal);
+
+        document.getElementById('wk-commit-to').addEventListener('input', (e) => {
+          wData.commitTo = e.target.value;
+          scheduleSave();
+        });
+        document.getElementById('wk-notes').addEventListener('input', (e) => {
+          wData.notes = e.target.value;
+          scheduleSave();
+        });
+
+        // Todo handlers
+        root.querySelectorAll('[data-add-todo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.addTodo;
+            wData[key].push({ id: uid(), text: '', done: false });
+            saveState();
+            render();
+          });
+        });
+        root.querySelectorAll('[data-toggle-todo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [key, id] = btn.dataset.toggleTodo.split(':');
+            const item = wData[key].find((x) => x.id === id);
+            if (item) {
+              item.done = !item.done;
+              saveState();
+              render();
+            }
+          });
+        });
+        root.querySelectorAll('[data-edit-todo]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const [key, id] = inp.dataset.editTodo.split(':');
+            const item = wData[key].find((x) => x.id === id);
+            if (item) {
+              item.text = inp.value;
+              scheduleSave();
+            }
+          });
+        });
+        root.querySelectorAll('[data-del-todo]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [key, id] = btn.dataset.delTodo.split(':');
+            wData[key] = wData[key].filter((x) => x.id !== id);
+            saveState();
+            render();
+          });
+        });
+
+        // Day inputs
+        root.querySelectorAll('[data-wk-focus]').forEach((ta) => {
+          ta.addEventListener('input', () => {
+            getWeekDayData(week.id, ta.dataset.wkFocus).focus = ta.value;
+            scheduleSave();
+          });
+        });
+        root.querySelectorAll('[data-wk-hour]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const [iso, hrKey] = inp.dataset.wkHour.split('|');
+            const hrs = getWeekDayData(week.id, iso).hours;
+            hrs[hrKey] = inp.value;
+            const meta = WEEKLY_HOURS.find((h) => h.key === hrKey);
+            if (meta && meta.legacyKey && hrs[meta.legacyKey] !== undefined) {
+              delete hrs[meta.legacyKey];
+            }
+            scheduleSave();
+          });
+        });
+        root.querySelectorAll('[data-wk-special]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const [iso, rIdx] = inp.dataset.wkSpecial.split(':');
+            getWeekDayData(week.id, iso).special[Number(rIdx)] = inp.value;
+            scheduleSave();
+          });
+        });
+      }
+
+      function openSpecialRowsModal() {
+        const [r0, r1, r2] = state.specialRowLabels;
+        openModal({
+          title: 'Customize Bottom 3 Rows',
+          bodyHtml: `
+            <p class="text-xs text-ink-500 mb-3">Choose a preset or enter your own 3 daily category labels for the shaded rows at the bottom of each day.</p>
+            <div class="flex flex-wrap gap-1.5 mb-4">
+              <button type="button" data-preset="Workout|Study / Lab|Home / Cats" class="preset-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-xs font-medium text-ink-900">Workout / Study / Home</button>
+              <button type="button" data-preset="OTF / EōS|Study / Lab|Craft / Bake" class="preset-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-xs font-medium text-ink-900">OTF / Study / Craft</button>
+              <button type="button" data-preset="Breakfast|Lunch|Dinner" class="preset-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-xs font-medium text-ink-900">Meals (B / L / D)</button>
+              <button type="button" data-preset="Top 1|Top 2|Top 3" class="preset-btn px-2.5 py-1 rounded-full bg-sand-100 hover:bg-sand-200 text-xs font-medium text-ink-900">Top 3 To-Do</button>
+            </div>
+            <div class="space-y-2.5">
+              <input id="sr-0" type="text" value="${escapeHtml(r0)}" class="w-full border border-sand-300 rounded-lg px-3 py-1.5 text-sm" placeholder="Row 1 label" />
+              <input id="sr-1" type="text" value="${escapeHtml(r1)}" class="w-full border border-sand-300 rounded-lg px-3 py-1.5 text-sm" placeholder="Row 2 label" />
+              <input id="sr-2" type="text" value="${escapeHtml(r2)}" class="w-full border border-sand-300 rounded-lg px-3 py-1.5 text-sm" placeholder="Row 3 label" />
+            </div>
+          `,
+          actions: [
+            {
+              label: 'Cancel',
+              className: 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-ink-700 hover:bg-sand-100',
+              onClick: closeModal,
+            },
+            {
+              label: 'Save Labels',
+              className: 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-ink-900 text-sand-200 hover:bg-ink-700',
+              onClick: () => {
+                state.specialRowLabels = [
+                  document.getElementById('sr-0').value.trim() || 'Row 1',
+                  document.getElementById('sr-1').value.trim() || 'Row 2',
+                  document.getElementById('sr-2').value.trim() || 'Row 3',
+                ];
+                closeModal();
+                saveState('Bottom row labels updated');
+                render();
+              },
+            },
+          ],
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const parts = btn.dataset.preset.split('|');
+            document.getElementById('sr-0').value = parts[0];
+            document.getElementById('sr-1').value = parts[1];
+            document.getElementById('sr-2').value = parts[2];
+          });
+        });
+      }
+
+      // =========================================================================
+      // 12. VIEW: DOTTED NOTES / PROJECTS / JOURNAL PAGES
+      // =========================================================================
+      function renderNotesView(root) {
+        let activeNote = state.notes.find((n) => n.id === state.ui.activeNoteId);
+        if (!activeNote) {
+          activeNote = state.notes[0];
+          state.ui.activeNoteId = activeNote.id;
+        }
+
+        root.innerHTML = `
+          <div class="bg-sand-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 dotted-border-b">
+            <h1 class="font-display text-2xl font-bold tracking-wider uppercase text-ink-900">
+              NOTES • PROJECTS • JOURNAL
+            </h1>
+            <button id="btn-new-note" class="px-3 py-1.5 rounded-lg bg-ink-900 text-sand-200 hover:bg-ink-700 text-xs font-semibold flex items-center gap-1 transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Page
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] min-h-[65vh]">
+            <!-- Pages List -->
+            <aside class="border-b md:border-b-0 md:border-r border-sand-300 bg-sand-50/60 p-3 space-y-1.5">
+              ${state.notes.map((n) => {
+                const isActive = n.id === activeNote.id;
+                return `
+                  <div class="group flex items-center justify-between rounded-lg px-2.5 py-2 cursor-pointer transition-colors ${
+                    isActive ? 'bg-ink-900 text-sand-100' : 'hover:bg-sand-200/70 text-ink-900'
+                  }" data-select-note="${n.id}">
+                    <div class="truncate text-xs font-medium pr-2">${escapeHtml(n.title || 'Untitled Page')}</div>
+                    ${state.notes.length > 1 ? `
+                      <button type="button" data-delete-note="${n.id}" title="Delete page" class="opacity-60 hover:opacity-100 ${isActive ? 'text-sand-200 hover:text-red-300' : 'text-ink-500 hover:text-red-600'}">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </aside>
+
+            <!-- Active Dotted Grid Page -->
+            <div class="dot-grid p-5 sm:p-7 flex flex-col">
+              <input
+                id="note-title-input"
+                type="text"
+                value="${escapeHtml(activeNote.title)}"
+                placeholder="Page title..."
+                class="font-display text-xl sm:text-2xl font-bold tracking-wide text-ink-900 bg-transparent border-b border-dotted border-ink-500 pb-2 mb-4 focus:outline-none"
+              />
+              <textarea
+                id="note-content-input"
+                placeholder="Start writing, sketching plans, or journaling..."
+                class="auto-expand w-full flex-1 min-h-[420px] bg-transparent text-sm text-ink-900 leading-7 focus:outline-none resize-none"
+              >${escapeHtml(activeNote.content)}</textarea>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-new-note').addEventListener('click', () => {
+          const newNote = {
+            id: uid(),
+            title: `Notes Page ${state.notes.length + 1}`,
+            content: '',
+            updatedAt: new Date().toISOString(),
+          };
+          state.notes.unshift(newNote);
+          state.ui.activeNoteId = newNote.id;
+          saveState('New note page created');
+          render();
+        });
+
+        root.querySelectorAll('[data-select-note]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('[data-delete-note]')) return;
+            state.ui.activeNoteId = el.dataset.selectNote;
+            saveState();
+            render();
+          });
+        });
+
+        root.querySelectorAll('[data-delete-note]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const delId = btn.dataset.deleteNote;
+            state.notes = state.notes.filter((n) => n.id !== delId);
+            if (state.ui.activeNoteId === delId) {
+              state.ui.activeNoteId = state.notes[0].id;
+            }
+            saveState('Note page deleted');
+            render();
+          });
+        });
+
+        document.getElementById('note-title-input').addEventListener('input', (e) => {
+          activeNote.title = e.target.value;
+          activeNote.updatedAt = new Date().toISOString();
+          scheduleSave();
+          const sideEl = root.querySelector(`[data-select-note="${activeNote.id}"] div`);
+          if (sideEl) sideEl.textContent = activeNote.title || 'Untitled Page';
+        });
+
+        document.getElementById('note-content-input').addEventListener('input', (e) => {
+          activeNote.content = e.target.value;
+          activeNote.updatedAt = new Date().toISOString();
+          scheduleSave();
+        });
+      }
+
+      // =========================================================================
+      // 13. MAIN RENDER & GLOBAL CONTROLS
+      // =========================================================================
+      function render() {
+        renderChrome();
+        const root = document.getElementById('app-root');
+        switch (state.ui.view) {
+          case 'year':
+            renderYearView(root);
+            break;
+          case 'vision':
+            renderVisionView(root);
+            break;
+          case 'goals':
+            renderGoalsOverview(root);
+            break;
+          case 'challenge':
+            renderChallengeView(root);
+            break;
+          case 'month':
+            renderMonthView(root);
+            break;
+          case 'notes':
+            renderNotesView(root);
+            break;
+          case 'week':
+          default:
+            renderWeekView(root);
+            break;
+        }
+        if (window.lucide) lucide.createIcons();
+        bindAutoExpand(root);
+      }
+
+      function autoResize(el) {
+        if (!el) return;
+        const prevMin = el.dataset.minHeight ? Number(el.dataset.minHeight) : 0;
+        el.style.height = 'auto';
+        const next = Math.max(prevMin, el.scrollHeight);
+        el.style.height = `${next}px`;
+      }
+
+      function bindAutoExpand(container) {
+        if (!container) return;
+        const fields = container.querySelectorAll('textarea.auto-expand');
+        fields.forEach((ta) => {
+          if (!ta.dataset.minHeight) {
+            ta.dataset.minHeight = String(ta.getBoundingClientRect().height || 0);
+          }
+          if (!ta.dataset.autoExpandBound) {
+            ta.dataset.autoExpandBound = '1';
+            ta.addEventListener('input', () => autoResize(ta));
+          }
+        });
+        requestAnimationFrame(() => {
+          fields.forEach((ta) => autoResize(ta));
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        document.querySelectorAll('textarea.auto-expand').forEach((ta) => autoResize(ta));
+      });
+
+      // Global nav buttons
+      document.querySelectorAll('#main-nav .nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.view));
+      });
+
+      // Export JSON
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'chelseas-2027-planner-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Planner backup exported');
+      });
+
+      // Import JSON
+      const fileInput = document.getElementById('import-file-input');
+      document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || !parsed.months) {
+              showToast('Invalid planner backup file');
+              return;
+            }
+            const base = createDefaultState();
+            state = {
+              ...base,
+              ...parsed,
+              ui: { ...base.ui, ...(parsed.ui || {}) },
+              months: { ...base.months, ...(parsed.months || {}) },
+            };
+            saveState('Planner backup imported');
+            render();
+          } catch {
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+
+      // Print
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      // Reset with in-page modal
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        openModal({
+          title: 'Reset 2027 Planner?',
+          bodyHtml: '<p>This will clear all saved goals, 30-day checkmarks, weekly entries, and notes in this browser. Export a backup first if you want to keep a copy.</p>',
+          actions: [
+            {
+              label: 'Cancel',
+              className: 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-ink-700 hover:bg-sand-100',
+              onClick: closeModal,
+            },
+            {
+              label: 'Reset Everything',
+              className: 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700',
+              onClick: () => {
+                state = createDefaultState();
+                closeModal();
+                saveState('Planner reset to blank 2027 template');
+                render();
+              },
+            },
+          ],
+        });
+      });
+
+      // Close modal on backdrop click or Escape
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
